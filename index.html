@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" href="reports.js" as="script">
+<link rel="preload" href="ancient-brain/figures/zesch-2020-fig15.jpeg" as="image">
 <title>科研报告库 · Research Reports</title>
 <meta name="description" content="按主题阅读研究综述、实验操作手册和数据复核指南，下载可离线使用的资料与工作单。">
 <style>
@@ -28,7 +30,7 @@ article{border:1px solid var(--line);border-top:4px solid var(--green);backgroun
 .hero p{margin:14px 0 23px;color:#435c56}
 .actions a{padding:9px 21px;border:1px solid var(--green);border-radius:4px;font-size:15px;font-weight:600}
 .actions a:first-child{color:white;background:var(--green)}.actions a:hover{box-shadow:0 2px 7px #123b3628;text-decoration:none}
-figure{margin:0}img{display:block;width:100%;border-radius:3px}
+figure{margin:0}img{display:block;width:100%;height:auto;border-radius:3px}
 figcaption{font-size:12px;line-height:1.65;margin-top:7px}figcaption a{color:var(--muted)}
 .chapters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));border-top:1px solid var(--line)}
 .chapters a{padding:22px 25px;border-right:1px solid var(--line);display:grid;grid-template-columns:1fr auto;align-items:center}
@@ -50,9 +52,9 @@ footer{color:var(--muted);padding:18px 0 36px;border-top:1px solid var(--line);m
 </div>
 <div class="controls"><input type="search" id="query" aria-label="检索报告" placeholder="搜索主题、方法或关键词"><select id="field" aria-label="筛选学科"><option value="">全部学科</option></select></div></div>
 <div class="row"><b>研究专题</b><span id="count" aria-live="polite"></span></div>
-<div id="list"></div>
+<div id="list"><p><a href="ancient-brain/index.html">古蛋白质研究综述</a>　·　<a href="ancient-brain/protocol.html">完整操作手册</a></p></div>
 <p id="empty" hidden>未找到相关报告，请更换关键词或选择全部学科。</p>
-<noscript><a href="ancient-brain/index.html">古蛋白质研究综述</a> · <a href="ancient-brain/protocol.html">完整手册与分册目录</a></noscript>
+
 </main>
 <footer><span>报告中的实验方案与实测结果请按各篇说明区分。原图与论文出处见各报告。</span><a href="#top">返回顶部 ↑</a></footer>
 <script src="reports.js"></script>
@@ -65,11 +67,11 @@ function draw(){
  const data=projects.filter(p=>(!field.value||p.field===field.value)&&keys.every(k=>[p.title,p.summary,p.keywords,p.field,...p.primary.flat(),...p.chapters.flat()].join(' ').toLowerCase().includes(k)));
  get('count').textContent=data.length+' 个专题　/　'+data.reduce((n,p)=>n+p.primary.length+p.chapters.length,0)+' 份报告';
  get('empty').hidden=!!data.length;
- get('list').innerHTML=data.map(p=>{
+ get('list').innerHTML=data.map((p,i)=>{
  const path=p.folder+'/';
  const links=p.primary.map(([title,url])=>'<a href="'+path+url+'">'+title+'　→</a>').join('');
  const parts=p.chapters.map(([title,description,url],i)=>'<a href="'+path+url+'"><b><em>'+String(i+1).padStart(2,'0')+'</em>'+title+'</b>↗<span>'+description+'</span></a>').join('');
- const fig=p.image?'<figure><img src="'+path+p.image+'" alt="'+p.caption+'"><figcaption><a href="'+p.source+'">'+p.caption+' ↗</a></figcaption></figure>':'';
+ const fig=p.image?'<figure><img decoding="async" loading="'+(i?'lazy':'eager')+'" '+(p.imageSize?'width="'+p.imageSize[0]+'" height="'+p.imageSize[1]+'" ':'')+'src="'+path+p.image+'" alt="'+p.caption+'"><figcaption><a href="'+p.source+'">'+p.caption+' ↗</a></figcaption></figure>':'';
  return '<article><div class="hero" '+(!fig?'style="display:block"':'')+'><div><div class="tags"><b>'+p.field+'</b><time>更新于 '+p.date+'</time></div><h2>'+p.title+'</h2><p>'+p.summary+'</p><div class="actions">'+links+'</div></div>'+fig+'</div>'+(parts?'<div class="chapters">'+parts+'</div>':'')+(p.archive?'<div class="end"><span>离线阅读请先完整解压，保留目录结构。</span><a download href="'+p.archive+'">↓ 下载本专题资料包 · ZIP</a></div>':'')+'</article>';
  }).join('');
 }

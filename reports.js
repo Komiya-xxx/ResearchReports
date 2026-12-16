@@ -8,6 +8,7 @@ window.reports = [
     keywords: "古脑 古蛋白质组学 LC-MS/MS GFAP NEFL paleoproteomics",
     folder: "ancient-brain",
     image: "figures/zesch-2020-fig15.jpeg",
+    imageSize: [1600, 850],
     caption: "颅腔 CT 定位示例 · Zesch 等，2020，图 15，CC BY 4.0",
     source: "https://doi.org/10.1371/journal.pone.0240900.g015",
     primary: [["文献综述","index.html"],["完整操作手册","protocol.html"]],
